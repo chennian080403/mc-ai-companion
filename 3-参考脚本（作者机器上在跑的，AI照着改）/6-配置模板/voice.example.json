@@ -1,0 +1,6 @@
+{
+  "url": "http://127.0.0.1:8766",
+  "api_key": "<填你的小米 MiMo API Key>",
+  "model": "mimo-v2.5-tts",
+  "voice": "冰糖"
+}

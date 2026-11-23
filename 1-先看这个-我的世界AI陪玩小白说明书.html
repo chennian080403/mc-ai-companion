@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的世界 AI 陪玩 小白说明书 · 复制提示词让 AI 帮你装好</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 模板 A（工具包卡片流主力）：单文件、零外网资源、自动深浅色、手机 375px 零横向滚动 */
+:root{
+  --bg:#f4f6f8; --paper:#ffffff; --ink:#17212b; --muted:#5a6875; --line:#dde4eb;
+  --accent:#0b6e7f; --accent-soft:#e3f3f5;
+  --orange:#ea580c; --orange-soft:#fff1e8;
+  --red:#d92d20; --red-soft:#fdeceb;
+  --ok:#16794c; --ok-soft:#e6f6ee;
+  --say:#eef3f7;
+  --f-body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e151b; --paper:#151f28; --ink:#e5edf4; --muted:#97a6b3; --line:#263440;
+  --accent:#4ac2d2; --accent-soft:#15343b;
+  --orange:#fb923c; --orange-soft:#352113;
+  --red:#f87171; --red-soft:#3a1c1a;
+  --ok:#4cc38a; --ok-soft:#142f22;
+  --say:#1c2934; color-scheme:dark}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.7}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+
+/* 顶部 Hero */
+.hero{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.badge.free{background:var(--ok-soft);color:var(--ok)}
+.badge.sys{background:var(--orange-soft);color:var(--orange)}
+h1{font-size:clamp(24px,6vw,34px);font-weight:900;line-height:1.22;margin:12px 0 8px}
+.lede{margin:0;color:var(--muted);font-size:15.5px}
+.goal-bar{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--orange-soft);color:var(--ink);font-size:14px;border-left:4px solid var(--orange)}
+.goal-bar + .goal-bar{margin-top:8px}
+
+/* 置顶红线块 */
+.redline{background:var(--red-soft);border:2px solid var(--red);border-radius:14px;padding:16px 18px}
+.redline-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.redline-tag{flex:0 0 auto;background:var(--red);color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px}
+.redline h2{font-size:17px;font-weight:900;color:var(--red);margin:0;line-height:1.35}
+.redline p{margin:0 0 8px;font-size:14.5px}
+.redline p:last-child{margin-bottom:0}
+
+/* 通用卡片 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 18px;min-width:0}
+h2{font-size:20px;font-weight:800;margin:0 0 12px;line-height:1.3}
+h3{font-size:16.5px;font-weight:700;margin:0 0 8px;line-height:1.35}
+p{margin:0 0 10px;overflow-wrap:break-word}
+p:last-child{margin-bottom:0}
+.muted{color:var(--muted);font-size:14px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--say);padding:1px 5px;border-radius:4px;word-break:break-all}
+
+/* 对比/亮点网格 */
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:600px){.grid-2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.box b{display:block;font-size:14.5px;margin-bottom:3px}
+.box span{font-size:13.5px;color:var(--muted)}
+.box.good{border-left:4px solid var(--ok)}
+.box.bad{border-left:4px solid var(--muted)}
+
+/* 准备项（3列，手机自动单列） */
+.prep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.prep{grid-template-columns:minmax(0,1fr)}}
+.prep-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.prep-box b{display:block;font-size:14.5px;margin-bottom:3px}
+.prep-box span{font-size:13.5px;color:var(--muted)}
+
+/* 步骤列表 */
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.step-head{display:flex;align-items:flex-start;gap:10px}
+.num{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.step-title{flex:1;min-width:0}
+.step-title h3{margin:0 0 2px;font-size:16.5px}
+.who-tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;margin-top:2px}
+.who-tag.ai{background:var(--accent-soft);color:var(--accent)}
+.who-tag.you{background:var(--orange-soft);color:var(--orange)}
+
+/* 提示词气泡 + 一键复制 */
+.prompt-box{position:relative;background:var(--say);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.prompt-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.prompt-lbl{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.03em}
+.copy-btn{flex:0 0 auto;font-family:var(--f-body);font-size:12.5px;font-weight:700;padding:4px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.prompt-txt{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+/* 验收提示 */
+.expect{background:var(--ok-soft);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:500}
+
+/* 停下来等你 / 卡住了 */
+.list-orange{display:grid;gap:12px}
+.o-item{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:14px}
+.o-item b{display:block;font-size:15px;margin-bottom:4px}
+.o-item p{font-size:14px;color:var(--muted);margin:0 0 8px}
+.o-item p:last-child{margin-bottom:0}
+
+/* 折叠兜底 */
+details.fallback{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+details.fallback summary{cursor:pointer;font-weight:700;color:var(--orange);list-style:none}
+details.fallback summary::-webkit-details-marker{display:none}
+details.fallback .fb-body{margin-top:8px;color:var(--muted);line-height:1.65}
+
+.foot{text-align:center;font-size:13px;color:var(--muted);padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badges">
+      <span class="badge">小白够用版</span>
+      <span class="badge free">开源免费 · 丢给 AI 自动装</span>
+      <span class="badge sys">Mac / Windows 通用</span>
+    </div>
+    <h1>我的世界 AI 陪玩：小白说明书</h1>
+    <p class="lede">装好以后，你在 Minecraft 里按住 <b>V</b> 说一句话，一位 AI 同伴能听懂、会动手干、还会用小米「冰糖」的声音 1.25 倍速回你话——你想挖矿它就按住 ALT 帮你连锁挖一片，想存东西它就按 B 打开背上的背包。</p>
+    <div class="goal-bar"><b>核心用法：</b>不用敲命令、不用看代码、不用自己编译。把整个压缩包拖进你电脑上的 AI 对话框，复制下面那句提示词发出去就行。</div>
+  </header>
+
+  <section class="redline">
+    <div class="redline-top">
+      <span class="redline-tag">先说清</span>
+      <h2>你只干三件事：准备东西、点授权、进游戏验收</h2>
+    </div>
+    <p>编译插件、打防崩补丁、写配置文件、查游戏日志，全部由你的 AI 照文档自己做。这份说明书<b>不教你敲任何命令</b>——看到命令就当没看见，那是给 AI 看的。</p>
+    <p>万一你或 AI 把东西弄坏了，AI 会先替你留一份原样备份再动手，出问题能退回。</p>
+  </section>
+
+  <section class="card">
+    <h2>一、这是什么，装完能看到什么效果</h2>
+    <p>你玩的是带 Forge 模组的 Minecraft Java 版整合包，里面有一个叫 <b>Numen</b> 的模组能召唤一个「假玩家」同伴。这套包就是把这位同伴接上大脑和嗓子，让它真的能听懂你说话、替你干活，还顺手修掉三个一装就崩的坑。</p>
+    <div class="grid-2">
+      <div class="box bad">
+        <b>没装之前</b>
+        <span>一个人玩生存，砍树挖矿全靠手；想装 AI 同伴，网上一搜全是命令、报错和看不懂的配置，装一半就崩游戏。</span>
+      </div>
+      <div class="box good">
+        <b>装好之后</b>
+        <span>按 V 说「去帮我砍点木头」，同伴听懂、动手砍、还回你一句；按住 ALT 一挖连锁一整片；按 B 打开它背上的背包存东西。</span>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="box good">
+        <b>坑一：Mac 上按 V 录到全是静音</b>
+        <span>启动器把麦克风权限算给了后台程序，系统不弹授权窗。包里带修复办法，改完第一次按 V 会正常弹「允许麦克风」。</span>
+      </div>
+      <div class="box good">
+        <b>坑二：同伴右键开背包，游戏直接崩</b>
+        <span>模组自己的小 bug。包里带一个只会改一处的补丁脚本，打完同伴手持背包右键能打开格子、能存东西，不崩。</span>
+      </div>
+      <div class="box good">
+        <b>坑三：同伴说「我没有键盘，按不了 ALT」</b>
+        <span>同伴是服务器里的假玩家，够不着你键盘上的模组按键。包里带一个小插件，让它能替你按住 ALT 连锁挖矿、按 B 开背包。</span>
+      </div>
+      <div class="box bad">
+        <b>旧版说明</b>
+        <span>更早还有一套「两个脚本机器人进服陪玩」的老方案，已留档不再主用，本包不带、你也不用管。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>二、动手前只需准备</h2>
+    <div class="prep">
+      <div class="prep-box">
+        <b>1. 能进游戏的整合包</b>
+        <span>Minecraft Java 版 1.20.1（Forge 47.x）整合包，已装 <b>Numen</b> 模组；可选 FTB Ultimine（连锁挖矿）、Sophisticated Backpacks（背包）。你现在能正常进游戏就行。</span>
+      </div>
+      <div class="prep-box">
+        <b>2. 一个能改文件的 AI</b>
+        <span>Claude Code / Pi / Codex / WorkBuddy 等任意能读写你电脑文件、能跑命令的本地 AI 助手。</span>
+      </div>
+      <div class="prep-box">
+        <b>3. 两个 API Key（要花点小钱）</b>
+        <span>① 思考用的「大脑」Key，推荐 DeepSeek；② 小米 MiMo 的语音 Key，用来出「冰糖」声音。两个都在官网注册充值拿 Key，几块钱能用很久。</span>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:12px">另外电脑要能跑 Python 3 和 ffmpeg（做本地听写和语速加速）——这两个 AI 会自己查、自己装，你不用管。听写是在你本机做的，不上传云端。</p>
+  </section>
+
+  <section class="card">
+    <h2>三、怎么装：复制这句话发给你的 AI</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head">
+          <span class="num">1</span>
+          <div class="step-title">
+            <h3>把压缩包拖给 AI，再发下面这句</h3>
+            <span class="who-tag ai">剩下的安装、配置、自检全由 AI 完成</span>
+          </div>
+        </div>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">首条安装提示词（点击复制）</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">这是一个「我的世界 AI 陪玩」安装包。请先读我拖给你的这个文件夹里的 2-发给你的AI-让它照着做.md，然后先检查我这台电脑的环境（游戏目录、整合包里的模组、Python、ffmpeg），再照里面的步骤帮我把语音服务、防崩补丁、按键插件和配置全部弄好并验证跑通。这台电脑上的文件你可以自己备份、改、建，别删我别的东西；只有需要我提供 API Key、点系统授权、退出游戏或进游戏验收的地方才停下来告诉我，其他你自己做完。</div>
+        </div>
+        <div class="expect">装完验收标准：AI 告诉你「语音服务已起、补丁自检通过、插件已进游戏模组列表」，并且配置文件里的 Key 已经填好。</div>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="num">2</span>
+          <div class="step-title">
+            <h3>AI 会找你要两个 Key</h3>
+            <span class="who-tag you">你只需要把两串字符贴给它</span>
+          </div>
+        </div>
+        <p>去 DeepSeek 官网和小米 MiMo 开放平台各注册一个账号、充几块钱、生成一个 API Key（一串字母数字），直接贴进对话框给它。AI 会自己填进配置、自己打码保存。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">给 Key 时这样说</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">这是我的大脑模型 Key：把这里换成你的第一串 Key（DeepSeek 的）。这是我的语音 Key：把这里换成你的第二串 Key（小米 MiMo 的）。帮我填进配置，然后继续按文档往下做，需要我做什么再叫我。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="num">3</span>
+          <div class="step-title">
+            <h3>你自己开游戏，绑同伴、按 V 试</h3>
+            <span class="who-tag you">这步只能你来：进游戏做三件小事</span>
+          </div>
+        </div>
+        <p>AI 会把该改的都改好，然后请你<b>完全退出游戏</b>再重开（游戏开着会把旧配置写回去）。进游戏后：① 在模组设置里给同伴绑上人设「大肥鱼」；② 第一次按 <b>V</b>，系统弹麦克风授权就点允许；③ 对着麦克风说一句「过来跟着我」。</p>
+        <div class="expect">验收标准：同伴用「冰糖」的声音回你话（语速偏快、1.25 倍）；让它挖矿时按住 ALT 能连锁一整片；让它打开背上的背包，游戏不崩。</div>
+      </div>
+
+      <div class="step">
+        <div class="step-head">
+          <span class="num">4</span>
+          <div class="step-title">
+            <h3>日常怎么喊 AI 帮你</h3>
+            <span class="who-tag you">装好后以后只说人话</span>
+          </div>
+        </div>
+        <p>游戏里玩就随口跟同伴说人话，不需要记任何指令。只有出问题时才回头喊 AI。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">日常调用示例</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">同伴现在听不见我说话，或者干脆不吭声，帮我按文档里的验证步骤查一遍是哪一环断了，修好再叫我验收。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>四、哪些时候 AI 会停下来等你</h2>
+    <p class="muted">下面这几件事涉及你的账号、系统权限或你自己的决定，AI 不会替你乱点，做到这里会停下来问你：</p>
+    <div class="list-orange" style="margin-top:10px">
+      <div class="o-item">
+        <b>1. 要你的两串 API Key</b>
+        <p>Key 等于钱包，AI 不会替你去注册、也不会猜。你贴给它，它填好后自己打码保存，不会明文外传。</p>
+      </div>
+      <div class="o-item">
+        <b>2. Mac 第一次按 V 弹麦克风授权</b>
+        <p>会弹一个「允许使用麦克风」的系统窗，点<b>允许</b>。没弹或者手滑点了拒绝：去「系统设置 → 隐私与安全性 → 麦克风」把游戏启动器那一项打开，然后退出游戏重进。</p>
+      </div>
+      <div class="o-item">
+        <b>3. 要你完全退出游戏，它才好改配置</b>
+        <p>游戏运行中退出会把内存里的旧配置写回硬盘，覆盖掉刚改的。AI 让你退你就退，别只退到菜单页。</p>
+      </div>
+      <div class="o-item">
+        <b>4. 进游戏验收、拍板</b>
+        <p>绑同伴、按 V、试连锁挖矿、试开背包这些只有你能做。试完告诉 AI「成了」或「哪一步不对」，它接着修。</p>
+      </div>
+      <div class="o-item">
+        <b>5. 想清空同伴记忆、配开机自动启动、换大脑模型</b>
+        <p>这三件会改变同伴的「性格记忆」或花钱，AI 会先问你一句，你点头它才动手。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>五、卡住了怎么办</h2>
+    <div class="list-orange">
+      <div class="o-item">
+        <b>卡点 1：按 V 说话，游戏里一点反应都没有 / 记录的全是静音</b>
+        <p>九成是 Mac 没给启动器麦克风权限，或者游戏里 V 键被别的模组抢走了。把下面这句发给 AI。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">我按 V 说话没反应/录到静音。请照 2 号文档「实现细节」和落地顺序里的麦克风那节，先确认启动器的麦克风权限和我游戏里 V 键有没有被别的模组占用，修好后让我重开游戏再试。</div>
+        </div>
+      </div>
+
+      <div class="o-item">
+        <b>卡点 2：同伴拿着背包右键一按，游戏崩了</b>
+        <p>多半是游戏模组升级过，把之前打好的防崩补丁覆盖回去了（Numen 每次升级都会覆盖）。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">同伴右键背包游戏崩了，估计是模组升级把补丁覆盖了。请先备份原版，再重跑背包补丁脚本并做一次自检，确认已打上，然后叫我重开游戏复测。</div>
+        </div>
+      </div>
+
+      <div class="o-item">
+        <b>卡点 3：同伴能聊天，但一直说「我没有键盘，按不了 ALT」，只会普通挖</b>
+        <p>不是插件没装，是它过去聊天的记忆里写着「我做不到」，压过了新能力。AI 需要清一下它的旧记忆、或者让你在游戏设置里重切一次人设。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">同伴一直说它按不了 ALT、只会普通挖。请先确认按键插件确实加载了，再按文档处理它旧记忆里「做不到」的说法（先问我要不要清记忆），然后告诉我该怎么在游戏里复测。</div>
+        </div>
+      </div>
+
+      <div class="o-item">
+        <b>卡点 4：同伴一声不吭，或者回话速度没变快</b>
+        <p>通常是本机的语音服务没在跑（电脑重启后要重新拉起），或者声音配置被指向了小米官方地址、绕开了 1.25 倍加速。</p>
+        <div class="prompt-box">
+          <div class="prompt-top">
+            <span class="prompt-lbl">排错提示词</span>
+            <button class="copy-btn" type="button">复制提示词</button>
+          </div>
+          <div class="prompt-txt">同伴不出声（或者语速没加快）。请按文档验证本机语音服务是否在跑、声音配置里的地址是不是指回本机语音服务，修好后叫我重启游戏复测。</div>
+        </div>
+      </div>
+    </div>
+
+    <details class="fallback" style="margin-top:14px">
+      <summary>想了解原理 / 给好奇的人看一眼（不用懂也能装）</summary>
+      <div class="fb-body">
+        整条链路：你按 V 说话 → 本机语音服务把声音在本地转成文字（不上传、免费、零点几秒）→ 大脑模型想「该干什么」并写成动作 → 同伴照做 → 它要说的话交给小米 MiMo 合成声音 → 本机再加速 1.25 倍 → 游戏里播放。<br>
+        所以 AI 一口气要接通三样东西：本机语音服务、你的大脑模型 Key、你的语音 Key。三样只要有一环断了，就是上面那几个「卡点」。<br>
+        具体原理、配置项、脚本怎么改，本文件夹里的 2 号文档（给 AI 看的那份）写全了，你的 AI 就是照它干的。
+      </div>
+    </details>
+  </section>
+
+  <footer class="foot">
+    单文件离线说明书 · 模板 A（卡片流工具包主力）· 断网双击也能看
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box = btn.closest('.prompt-box').querySelector('.prompt-txt');
+      var txt = box.textContent;
+      var ok = function(){
+        btn.textContent = '已复制';
+        btn.classList.add('done');
+        setTimeout(function(){
+          btn.textContent = '复制提示词';
+          btn.classList.remove('done');
+        }, 1500);
+      };
+      var fallback = function(){
+        var r = document.createRange();
+        r.selectNodeContents(box);
+        var s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        btn.textContent = '已选中，按复制';
+      };
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(ok, fallback);
+        } else { fallback(); }
+      }catch(e){ fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

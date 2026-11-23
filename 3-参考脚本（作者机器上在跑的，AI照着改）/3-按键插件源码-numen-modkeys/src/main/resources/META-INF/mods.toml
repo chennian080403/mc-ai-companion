@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "numen_modkeys"
+version = "0.1.0"
+displayName = "Numen 按键补丁"
+authors = "example"
+description = '''让 Numen 的 AI 同伴能用模组按键功能：连锁挖矿（FTB Ultimine，ALT）、打开背上的背包（精致背包，B）。'''
+
+[[dependencies.numen_modkeys]]
+modId = "numen_api"
+mandatory = true
+versionRange = "[0.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.numen_modkeys]]
+modId = "numen"
+mandatory = true
+versionRange = "[0.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.numen_modkeys]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
